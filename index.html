@@ -1274,6 +1274,7 @@
     let currentTopic = "general";
     let shuffledDeck = [];
     let pickedCards = []; // { card, reversed, flipped }
+    let lastRecordId = null;
 
     const els = {
       deckFan: document.getElementById("deckFan"),
@@ -1304,6 +1305,7 @@
     function initDeck() {
       shuffledDeck = shuffleArray(TAROT_CARDS);
       pickedCards = [];
+      lastRecordId = null;
       renderDeck();
       renderStage();
       renderReading();
@@ -1643,9 +1645,27 @@
       try {
         localStorage.setItem(STATE_PREFIX + id, JSON.stringify(record));
         localStorage.setItem(LATEST_KEY, JSON.stringify(record));
+        lastRecordId = id;
       } catch (e) {}
 
       updateHistoryBadge();
+    }
+
+    /* 카드를 뽑은 뒤 고민이나 주제를 바꾸면 방금 기록을 함께 갱신 */
+    function updateLastRecord() {
+      if (!lastRecordId) return;
+      if (!(pickedCards.length === spreadSize && pickedCards.every(p => p.flipped))) return;
+
+      try {
+        const key = STATE_PREFIX + lastRecordId;
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        const record = JSON.parse(raw);
+        record.question = els.questionInput.value.trim() || "질문 없음";
+        record.topic = TOPIC_LABELS[currentTopic];
+        localStorage.setItem(key, JSON.stringify(record));
+        localStorage.setItem(LATEST_KEY, JSON.stringify(record));
+      } catch (e) {}
     }
 
     function getHistoryRecords() {
@@ -1721,7 +1741,14 @@
         chip.classList.add("active");
         currentTopic = chip.getAttribute("data-topic");
         renderReading();
+        updateLastRecord();
       });
+    });
+
+    let questionSaveTimer = null;
+    els.questionInput.addEventListener("input", () => {
+      clearTimeout(questionSaveTimer);
+      questionSaveTimer = setTimeout(updateLastRecord, 500);
     });
 
     function toggleReversed() {
