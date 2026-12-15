@@ -1,5 +1,7 @@
 # 🔮 오늘의 타로 (Today's Tarot)
 
+**▶ 바로 보기: https://a01032309968-wq.github.io/today-tarot/**
+
 메이저 아르카나 22장으로 보는 **오늘의 운세** 타로 사이트입니다.
 빌드 도구 없이 `index.html` 한 파일로 동작하는 정적 웹사이트이며, GitHub Pages에서 바로 열립니다.
 
